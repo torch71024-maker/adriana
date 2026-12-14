@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANH1040 Study Tool – Client Communication &amp; Animal Care</title>
+<style>
+:root{
+  --bg:#f6f4ef;--card:#ffffff;--ink:#1f2a2e;--muted:#5d6b70;--line:#dcd7cc;
+  --accent:#2f6f62;--accent-soft:#e3efeb;--warn:#b5532f;--warn-soft:#f8e6de;
+  --good:#2e7d4f;--good-soft:#e2f2e8;--gold:#b8872b;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{background:var(--accent);color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:1.25rem;font-weight:650}
+header p{margin:4px 0 0;opacity:.85;font-size:.9rem}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 20px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:8px;cursor:pointer;font-size:.9rem;color:var(--ink)}
+nav button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+main{max-width:860px;margin:0 auto;padding:20px}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
+h2{font-size:1.15rem;margin:0 0 10px}
+h3{font-size:1rem;margin:16px 0 6px}
+.muted{color:var(--muted);font-size:.9rem}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:none;background:var(--accent);color:#fff;padding:10px 16px;border-radius:8px;cursor:pointer;font-size:.95rem}
+.btn.secondary{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+.btn.again{background:var(--warn)}.btn.hard{background:var(--gold)}.btn.good{background:var(--good)}
+.btn:disabled{opacity:.4;cursor:default}
+select{padding:8px;border-radius:8px;border:1px solid var(--line);font-size:.9rem;background:#fff}
+.chip{display:inline-block;font-size:.75rem;padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-weight:600}
+.flash{min-height:220px;display:flex;flex-direction:column;justify-content:center;text-align:center;cursor:pointer}
+.flash .q{font-size:1.2rem;font-weight:600}
+.flash .a{font-size:1.05rem;margin-top:14px;display:none;white-space:pre-line}
+.flash .hook{margin-top:12px;display:none;background:#fff8e6;border-left:4px solid var(--gold);padding:8px 12px;text-align:left;font-size:.9rem}
+.flash.revealed .a,.flash.revealed .hook{display:block}
+.typebox{width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);font-size:.95rem;margin-top:10px}
+.bar{height:10px;background:#ebe7de;border-radius:99px;overflow:hidden}
+.bar>div{height:100%;background:var(--accent)}
+.boxes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+.boxes div{background:var(--accent-soft);border-radius:8px;padding:8px;text-align:center;font-size:.8rem}
+.boxes b{display:block;font-size:1.2rem}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:12px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:.95rem;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.right{background:var(--good-soft);border-color:var(--good)}
+.opt.wrong{background:var(--warn-soft);border-color:var(--warn)}
+.explain{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--accent-soft);font-size:.92rem;display:none}
+table{border-collapse:collapse;width:100%;font-size:.9rem;margin:6px 0 12px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft)}
+input[type=number]{padding:8px;border-radius:8px;border:1px solid var(--line);width:140px;font-size:.95rem}
+.feedback{margin-top:10px;font-weight:600}
+.feedback.ok{color:var(--good)}.feedback.no{color:var(--warn)}
+.work{white-space:pre-line;background:#fafaf7;border:1px dashed var(--line);padding:10px;border-radius:8px;margin-top:8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88rem;display:none}
+ul.tight{margin:4px 0 10px;padding-left:20px}
+.note{background:var(--warn-soft);border-left:4px solid var(--warn);padding:10px 12px;border-radius:6px;font-size:.88rem}
+kbd{background:#eee;border:1px solid #ccc;border-radius:4px;padding:0 5px;font-size:.8rem}
+@media(max-width:600px){main{padding:12px}.boxes{grid-template-columns:repeat(5,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>ANH1040 · Essential Client Communication &amp; Animal Care</h1>
+  <p>Study tool: spaced-repetition flashcards, quizzes, dose calculations, client scenarios, and a review sheet</p>
+</header>
+<nav id="nav">
+  <button data-p="home" class="active">Start here</button>
+  <button data-p="flash">Flashcards</button>
+  <button data-p="quiz">Quiz</button>
+  <button data-p="dose">Dose math</button>
+  <button data-p="scen">Client scenarios</button>
+  <button data-p="sheet">Review sheet</button>
+</nav>
+<main>
+
+<!-- HOME -->
+<section class="panel active" id="home">
+  <div class="card">
+    <h2>How to use this so it actually sticks</h2>
+    <p>Re-reading notes feels productive but is one of the weakest ways to remember things. What works is <b>forcing yourself to recall</b>, then <b>revisiting just before you'd forget</b>. This tool is built around both.</p>
+    <ol>
+      <li><b>Flashcards daily (10–15 min).</b> Answer out loud or type it <i>before</i> flipping. Rate yourself honestly. Cards you miss come back today; cards you know get spaced out (1, 2, 4, 8 days).</li>
+      <li><b>Quiz after flashcards.</b> Read every explanation, including on questions you got right.</li>
+      <li><b>Dose math:</b> 10 problems per session until you get them right without the worked solution.</li>
+      <li><b>Scenarios:</b> say your response out loud before choosing. Client communication is a spoken skill.</li>
+      <li><b>Mix topics.</b> Use "All topics" most of the time. Switching between topics is harder, but you'll remember more.</li>
+    </ol>
+    <p class="note">This is built from Olds College's published course description (client communication, medical records, sensitive conversations such as costs and euthanasia, nutrition, husbandry, pharmacy). Normal ranges and protocols can differ slightly between textbooks and clinics. <b>If your instructor's numbers differ, use your instructor's.</b></p>
+  </div>
+  <div class="card">
+    <h2>Your progress</h2>
+    <div id="progressSummary"></div>
+    <div class="row" style="margin-top:12px"><button class="btn secondary" id="resetBtn">Reset all progress</button></div>
+  </div>
+</section>
+
+<!-- FLASHCARDS -->
+<section class="panel" id="flash">
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div class="row">
+        <label class="muted">Topic</label>
+        <select id="flashTopic"></select>
+        <select id="flashMode">
+          <option value="due">Due cards (spaced)</option>
+          <option value="all">All cards in topic (cram)</option>
+          <option value="weak">Weak cards only (box 1–2)</option>
+        </select>
+      </div>
+      <span class="muted" id="flashCount"></span>
+    </div>
+  </div>
+  <div class="card flash" id="flashCard">
+    <span class="chip" id="flashChip"></span>
+    <div class="q" id="flashQ" style="margin-top:10px"></div>
+    <div class="a" id="flashA"></div>
+    <div class="hook" id="flashHook"></div>
+  </div>
+  <div class="card">
+    <input class="typebox" id="flashType" placeholder="Type your answer first (optional, but it helps memory) — then press Enter or tap the card">
+    <div class="row" style="margin-top:12px" id="rateRow">
+      <button class="btn secondary" id="revealBtn">Show answer</button>
+      <button class="btn again" id="againBtn" disabled>Missed it</button>
+      <button class="btn hard" id="hardBtn" disabled>Got it, but slow</button>
+      <button class="btn good" id="goodBtn" disabled>Knew it</button>
+    </div>
+    <p class="muted" style="margin-top:8px">Keys: <kbd>Space</kbd> flip · <kbd>1</kbd> missed · <kbd>2</kbd> slow · <kbd>3</kbd> knew it</p>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section class="panel" id="quiz">
+  <div class="card">
+    <div class="row">
+      <label class="muted">Topic</label><select id="quizTopic"></select>
+      <button class="btn" id="quizStart">Start 10-question quiz</button>
+    </div>
+  </div>
+  <div id="quizArea"></div>
+</section>
+
+<!-- DOSE -->
+<section class="panel" id="dose">
+  <div class="card">
+    <h2>Dose calculation practice</h2>
+    <p class="muted">Formulas to memorize:</p>
+    <table>
+      <tr><th>Step</th><th>Formula</th></tr>
+      <tr><td>Pounds → kg</td><td>kg = lb ÷ 2.2</td></tr>
+      <tr><td>Dose (how much drug)</td><td>mg = weight (kg) × dose rate (mg/kg)</td></tr>
+      <tr><td>Volume (liquid)</td><td>mL = mg ÷ concentration (mg/mL)</td></tr>
+      <tr><td>Tablets</td><td>tablets = mg ÷ mg per tablet</td></tr>
+      <tr><td>Total to dispense</td><td>tablets per dose × doses per day × days</td></tr>
+    </table>
+    <p class="muted">Memory hook: <b>"Weigh it, Dose it, Divide it."</b> Weight in kg → multiply by mg/kg → divide by strength.</p>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><b>Problem</b><span class="muted" id="doseScore"></span></div>
+    <p id="doseQ" style="font-size:1.05rem"></p>
+    <div class="row">
+      <input type="number" step="any" id="doseAns" placeholder="Your answer">
+      <span id="doseUnit" class="muted"></span>
+      <button class="btn" id="doseCheck">Check</button>
+      <button class="btn secondary" id="doseShow">Show working</button>
+      <button class="btn secondary" id="doseNext">Next problem</button>
+    </div>
+    <div class="feedback" id="doseFb"></div>
+    <div class="work" id="doseWork"></div>
+    <p class="muted" style="margin-top:10px">Answers within ±2% are marked correct (rounding). Clinics have their own rounding rules: follow them, and always have a calculation double-checked by the veterinarian or RVT.</p>
+  </div>
+</section>
+
+<!-- SCENARIOS -->
+<section class="panel" id="scen">
+  <div class="card">
+    <h2>Client scenarios</h2>
+    <p class="muted">Read the situation. <b>Say your answer out loud first</b>, then pick the best option. Every option has feedback, so read why the others are weaker.</p>
+    <div class="row"><select id="scenPick"></select><button class="btn secondary" id="scenNext">Next scenario</button></div>
+  </div>
+  <div id="scenArea"></div>
+</section>
+
+<!-- SHEET -->
+<section class="panel" id="sheet">
+  <div class="card">
+    <h2>Review sheet</h2>
+    <p class="muted">Use this for reference, not as your main way of studying. Once you've read a section, close it and test yourself in Flashcards.</p>
+
+    <h3>1. Client communication</h3>
+    <ul class="tight">
+      <li><b>Open questions</b> get detail ("Tell me about his appetite this week"). <b>Closed questions</b> get facts ("Has he vomited today?"). Start open, then narrow with closed questions.</li>
+      <li><b>Active listening:</b> eye contact, nodding, no interrupting, then <i>paraphrase</i> ("So he's been drinking more since Monday…"), <i>reflect feelings</i> ("That sounds really worrying"), and <i>summarize</i>.</li>
+      <li><b>Empathy</b> is acknowledging the client's feelings. It doesn't mean agreeing with them or solving the problem.</li>
+      <li><b>Non-verbal communication:</b> posture, facial expression, tone, distance. Clients often notice your tone more than your words.</li>
+      <li><b>Phone:</b> answer promptly; give the clinic name and your name; ask before putting someone on hold; take accurate messages (name, number, pet, reason, time).</li>
+      <li><b>Scope:</b> assistants and receptionists do <u>not</u> diagnose, prognose, or prescribe. Say "I'll have the veterinarian/technologist speak with you about that."</li>
+      <li><b>Upset client (L.A.S.T.):</b> Listen · Apologize (for their experience) · Solve (or bring in someone who can) · Thank.</li>
+      <li><b>Confidentiality:</b> client and patient information is released only to the client or with their consent.</li>
+    </ul>
+
+    <h3>2. Medical records</h3>
+    <ul class="tight">
+      <li>A medical record is a <b>legal document</b>: it should be accurate, dated, legible, and objective.</li>
+      <li><b>SOAP:</b> Subjective (history, what the owner reports, attitude) · Objective (measurable findings such as TPR and weight) · Assessment (the vet's interpretation) · Plan (treatments, tests, follow-up).</li>
+      <li><b>Paper corrections:</b> draw a single line through the error, keep it readable, initial and date it. Never white-out, scribble over, or tear out pages.</li>
+      <li><b>Signalment:</b> species, breed, age, sex/reproductive status, colour, weight.</li>
+    </ul>
+    <table>
+      <tr><th>Abbrev.</th><th>Meaning</th><th>Abbrev.</th><th>Meaning</th></tr>
+      <tr><td>SID</td><td>once daily</td><td>PO</td><td>by mouth</td></tr>
+      <tr><td>BID</td><td>twice daily</td><td>SC / SQ</td><td>subcutaneous</td></tr>
+      <tr><td>TID</td><td>three times daily</td><td>IM</td><td>intramuscular</td></tr>
+      <tr><td>QID</td><td>four times daily</td><td>IV</td><td>intravenous</td></tr>
+      <tr><td>q8h</td><td>every 8 hours</td><td>PRN</td><td>as needed</td></tr>
+      <tr><td>EOD</td><td>every other day</td><td>NPO</td><td>nothing by mouth</td></tr>
+      <tr><td>OD / OS / OU</td><td>right / left / both eyes</td><td>AD / AS / AU</td><td>right / left / both ears</td></tr>
+      <tr><td>Hx / Dx / Tx / Rx</td><td>history / diagnosis / treatment / prescription</td><td>Sx</td><td>surgery (sometimes symptoms; check context)</td></tr>
+      <tr><td>MN / FS</td><td>male neutered / female spayed</td><td>MI / FI</td><td>male intact / female intact</td></tr>
+      <tr><td>BAR / QAR</td><td>bright, alert, responsive / quiet, alert, responsive</td><td>WNL</td><td>within normal limits</td></tr>
+      <tr><td>V / D</td><td>vomiting / diarrhea</td><td>PU / PD</td><td>polyuria / polydipsia (drinking more, urinating more)</td></tr>
+      <tr><td>DSH / DLH</td><td>domestic shorthair / longhair</td><td>TPR</td><td>temperature, pulse, respiration</td></tr>
+    </table>
+
+    <h3>3. Sensitive conversations: costs &amp; euthanasia</h3>
+    <ul class="tight">
+      <li><b>Estimates:</b> give a low-to-high range, explain what each item is for, get it signed <i>before</i> treatment, and contact the client <i>before</i> going over the high end.</li>
+      <li>Talk about money without judgment. Offering options (different levels of care) is respectful; making assumptions about what a client can afford is not.</li>
+      <li><b>Euthanasia before:</b> signed consent from the owner or authorized agent, confirm pet identity, discuss aftercare (communal cremation, private cremation, home burial where bylaws allow), settle payment beforehand so the client doesn't have to stop at the front desk afterwards, and book a quiet room or time.</li>
+      <li><b>Prepare the owner for what can happen:</b> eyes may stay open, muscle twitches, a final breath reflex (agonal breaths), bladder/bowel release. These are normal and don't mean the pet is suffering.</li>
+      <li><b>After:</b> give the owner time, use the pet's name, flag the file so reminders stop, and consider a condolence card.</li>
+      <li><b>Grief (Kübler-Ross):</b> Denial, Anger, Bargaining, Depression, Acceptance. They don't happen in a fixed order. An angry, grieving client may be in the anger stage, not angry at you.</li>
+    </ul>
+
+    <h3>4. Nutrition</h3>
+    <ul class="tight">
+      <li><b>Six nutrient classes:</b> water, protein, fat, carbohydrates, vitamins, minerals. <b>Water</b> is the most essential.</li>
+      <li><b>Cats are obligate carnivores:</b> they need dietary <b>taurine</b> (deficiency leads to dilated cardiomyopathy and retinal degeneration), arachidonic acid, preformed vitamin A, and niacin. Don't feed cats dog food long-term.</li>
+      <li><b>Changing diets:</b> do it gradually over about 7 days, mixing increasing amounts of the new food with the old, to avoid GI upset.</li>
+      <li><b>Cats that stop eating</b> (especially overweight cats) are at risk of <b>hepatic lipidosis</b>. Report a cat that isn't eating to the vet promptly.</li>
+      <li><b>Body condition score (1–9):</b> 4–5 is ideal. Ribs easily felt with a slight fat cover, waist visible from above, abdominal tuck from the side.</li>
+      <li><b>Resting energy requirement:</b> RER (kcal/day) = 70 × (body weight in kg)<sup>0.75</sup>.</li>
+      <li><b>Toxic foods:</b> chocolate, xylitol, grapes/raisins, onions/garlic, macadamia nuts, alcohol. For cats, <b>lilies</b> (kidney failure).</li>
+      <li><b>Life stage:</b> growth (puppy/kitten), adult maintenance, senior, gestation/lactation. Feed for the life stage stated on the label.</li>
+    </ul>
+
+    <h3>5. Husbandry &amp; patient care</h3>
+    <table>
+      <tr><th></th><th>Dog</th><th>Cat</th></tr>
+      <tr><td>Temperature</td><td>37.5–39.2 °C</td><td>37.8–39.2 °C</td></tr>
+      <tr><td>Heart rate (bpm)</td><td>60–160 (large dogs at the low end, small dogs at the high end)</td><td>140–220</td></tr>
+      <tr><td>Respiratory rate (breaths/min)</td><td>10–30</td><td>20–30</td></tr>
+      <tr><td>Capillary refill time</td><td colspan="2">under 2 seconds</td></tr>
+    </table>
+    <table>
+      <tr><th>Mucous membrane colour</th><th>Suggests</th></tr>
+      <tr><td>Pink</td><td>normal</td></tr>
+      <tr><td>Pale / white</td><td>anemia, shock, blood loss</td></tr>
+      <tr><td>Blue / purple (cyanotic)</td><td>not enough oxygen, an emergency</td></tr>
+      <tr><td>Yellow (icteric / jaundiced)</td><td>liver disease or red blood cell breakdown</td></tr>
+      <tr><td>Brick red</td><td>sepsis, heat stroke</td></tr>
+    </table>
+    <ul class="tight">
+      <li><b>Five Freedoms:</b> freedom from hunger and thirst; from discomfort; from pain, injury and disease; to express normal behaviour; from fear and distress.</li>
+      <li><b>Cleaning order:</b> remove gross debris → wash with detergent → rinse → apply disinfectant for its full <b>contact time</b> → rinse if the label says to → dry.</li>
+      <li>Disinfectants don't work well on organic matter (feces, blood), which is why you clean first.</li>
+      <li><b>Non-enveloped viruses</b> (parvovirus, feline panleukopenia, calicivirus) are tough. Use a disinfectant labelled effective against them, such as bleach correctly diluted or accelerated hydrogen peroxide. Many quaternary ammonium products are <i>not</i> reliable against parvo.</li>
+      <li><b>Never mix bleach with ammonia or acids</b>: it produces toxic gas.</li>
+      <li><b>Isolation:</b> treat and clean isolation patients <i>last</i>, wear PPE (gown, gloves, shoe covers), and use dedicated equipment. Don't carry anything out without disinfecting it.</li>
+      <li><b>Hospitalized patients:</b> fresh water (unless NPO), clean dry bedding, regular walks for dogs, a clean litter box for cats, and monitoring of appetite, urine, feces and attitude. Record everything on the treatment sheet. Turn recumbent patients regularly (often every 4 hours) to prevent pressure sores.</li>
+      <li><b>Zoonoses</b> (diseases that pass between animals and people): rabies, ringworm, leptospirosis, toxoplasmosis, roundworms, giardia. Wash your hands between patients.</li>
+      <li><b>Core vaccines:</b> dog, DAPP (distemper, adenovirus, parvovirus, parainfluenza) + rabies. Cat, FVRCP (feline viral rhinotracheitis, calicivirus, panleukopenia) + rabies.</li>
+    </ul>
+
+    <h3>6. Veterinary pharmacy</h3>
+    <ul class="tight">
+      <li><b>Rights of medication:</b> right patient, drug, dose, route, time, and documentation. Check them three times: when you pick up the bottle, when you count or pour, and when you put it back.</li>
+      <li><b>A prescription label includes:</b> clinic name, address and phone · client name · patient name and species · drug name and strength · quantity · directions · prescribing veterinarian · date · expiry · cautions ("Keep out of reach of children", "For veterinary use only").</li>
+      <li><b>Counting tablets:</b> use a counting tray and spatula, not your fingers. Clean the tray between drugs to avoid cross-contamination. Wear gloves for hazardous drugs (e.g. chemotherapy and some hormones).</li>
+      <li><b>Storage:</b> check expiry dates, rotate stock (first-expiring, first-out), keep vaccines refrigerated at 2–8 °C, protect light-sensitive drugs, and use child-resistant containers.</li>
+      <li><b>Controlled drugs</b> (Canada: Controlled Drugs and Substances Act), e.g. opioids, ketamine, benzodiazepines, phenobarbital, pentobarbital: locked storage, a logbook entry for every use, regular counts, and any discrepancy reported immediately.</li>
+      <li><b>Client education at pick-up:</b> what the drug is for, how and when to give it, whether to give it with food, the full course length, common side effects, and when to call the clinic.</li>
+    </ul>
+
+    <h3>Phone triage: tell them to come in <u>now</u></h3>
+    <ul class="tight">
+      <li>Difficulty breathing or blue gums</li>
+      <li>A male cat straining to urinate or producing nothing (possible urethral blockage)</li>
+      <li>Trying to vomit with nothing coming up, plus a swollen belly, especially in large deep-chested dogs (possible bloat/GDV)</li>
+      <li>Toxin ingestion (chocolate, xylitol, antifreeze, rodenticide, human medications, lilies for cats)</li>
+      <li>Seizures, collapse, being hit by a car, heavy bleeding, heat stroke</li>
+      <li>Difficult birth: strong straining with no puppy or kitten delivered</li>
+    </ul>
+    <p class="muted">Your job on the phone is to recognize urgency and get the animal seen. It is not to diagnose. If in doubt, ask the veterinarian or RVT immediately.</p>
+  </div>
+</section>
+</main>
+
+<script>
+/* ================= DATA ================= */
+const TOPICS = ["Communication","Medical records","Costs & euthanasia","Nutrition","Husbandry","Pharmacy"];
+
+const CARDS = [
+// Communication
+{t:"Communication",q:"Open vs closed question: what's the difference, and when do you use each?",a:"Open = invites detail (\"Tell me about…\"). Closed = yes/no or a single fact (\"Has she vomited today?\").\nStart open to get the story, then use closed questions to pin down facts.",h:"OPEN the door, then CLOSE in on the details."},
+{t:"Communication",q:"Name the three verbal techniques of active listening.",a:"Paraphrasing (restate the facts), reflecting (name the feeling), summarizing (wrap up the key points).",h:"P-R-S: \"Please Repeat Simply.\""},
+{t:"Communication",q:"What is empathy in client communication?",a:"Recognizing and acknowledging the client's feelings (\"I can see how worried you are\"). It doesn't require agreeing or fixing the problem."},
+{t:"Communication",q:"What does L.A.S.T. stand for with an upset client?",a:"Listen · Apologize · Solve · Thank",h:"Make the bad experience the LAST one."},
+{t:"Communication",q:"A client asks the receptionist/assistant, \"What do you think is wrong with him?\" What's the correct response?",a:"Don't diagnose. Acknowledge the concern and refer: \"That's a great question for the veterinarian. I'll make sure they talk with you about it.\"",h:"Assistants Assist; Vets Diagnose."},
+{t:"Communication",q:"What should you say when answering the clinic phone?",a:"A greeting, the clinic name, your name, and an offer to help. E.g. \"Good morning, Olds Animal Clinic, this is Sam. How can I help?\""},
+{t:"Communication",q:"What must you do before putting a caller on hold?",a:"Ask permission and wait for the answer. If the wait will be long, offer a callback."},
+{t:"Communication",q:"What goes in a complete phone message?",a:"Caller's name, phone number, pet's name, reason for the call, urgency, date/time, and who took the message."},
+{t:"Communication",q:"Give 4 examples of non-verbal communication.",a:"Eye contact, facial expression, posture/body position, tone of voice, gestures, personal distance."},
+{t:"Communication",q:"Who can client/patient information be released to?",a:"The client, or someone the client has authorized. Otherwise it is confidential."},
+// Medical records
+{t:"Medical records",q:"What does SOAP stand for?",a:"Subjective · Objective · Assessment · Plan",h:"\"Some Owners Ask Plenty.\""},
+{t:"Medical records",q:"Which part of SOAP does the temperature reading go in?",a:"Objective: measurable findings (TPR, weight, exam findings).",h:"If you can MEASURE it, it's Objective."},
+{t:"Medical records",q:"Which part of SOAP does \"Owner reports he's been lethargic for 2 days\" go in?",a:"Subjective: history and what the owner reports."},
+{t:"Medical records",q:"How do you correct an error in a paper medical record?",a:"One single line through it (still readable), then initial and date. Never use white-out, scribble over it, or remove pages."},
+{t:"Medical records",q:"Why must medical records be accurate and objective?",a:"They are legal documents, used for continuity of care and as evidence in disputes or complaints."},
+{t:"Medical records",q:"What is signalment?",a:"Species, breed, age, sex/reproductive status, colour, (weight)."},
+{t:"Medical records",q:"SID / BID / TID / QID",a:"Once / twice / three times / four times daily"},
+{t:"Medical records",q:"PO / SC (SQ) / IM / IV",a:"By mouth / subcutaneous / intramuscular / intravenous"},
+{t:"Medical records",q:"PRN · NPO · EOD",a:"As needed · nothing by mouth · every other day"},
+{t:"Medical records",q:"OD · OS · OU",a:"Right eye · left eye · both eyes",h:"S = Sinister (Latin for left). D = Dexter (right). U = Utro (both)."},
+{t:"Medical records",q:"AD · AS · AU",a:"Right ear · left ear · both ears",h:"A = Auris (ear). Same D/S/U pattern as the eyes."},
+{t:"Medical records",q:"MN · FS · MI · FI",a:"Male neutered · female spayed · male intact · female intact"},
+{t:"Medical records",q:"BAR vs QAR",a:"Bright, alert, responsive vs quiet, alert, responsive"},
+{t:"Medical records",q:"PU/PD",a:"Polyuria / polydipsia: urinating more / drinking more"},
+{t:"Medical records",q:"Hx · Dx · Tx · Rx",a:"History · diagnosis · treatment · prescription"},
+{t:"Medical records",q:"WNL · V/D · DSH",a:"Within normal limits · vomiting/diarrhea · domestic shorthair"},
+// Costs & euthanasia
+{t:"Costs & euthanasia",q:"When should an estimate be presented and signed?",a:"BEFORE treatment begins. If costs will go over the high end, contact the client before proceeding."},
+{t:"Costs & euthanasia",q:"Why give a low-to-high estimate range instead of one number?",a:"Treatment outcomes and needs vary. A range sets realistic expectations and prevents surprises (and conflict) at checkout."},
+{t:"Costs & euthanasia",q:"How should you approach clients who are worried about cost?",a:"Without judgment. Explain what each item is for, offer options/levels of care that the vet approves, and never assume what someone can or can't afford."},
+{t:"Costs & euthanasia",q:"List 4 things to complete BEFORE a euthanasia appointment begins.",a:"Signed consent (owner or authorized agent) · confirm pet identity · aftercare choice (communal/private cremation, burial) · payment settled · quiet room/time booked."},
+{t:"Costs & euthanasia",q:"Why settle payment before a euthanasia?",a:"So the grieving client doesn't have to stand at the front desk paying afterward."},
+{t:"Costs & euthanasia",q:"What normal events should owners be warned about during/after euthanasia?",a:"Eyes may stay open, muscle twitching, a reflex final breath (agonal breathing), bladder/bowel release. None of these mean the pet is suffering."},
+{t:"Costs & euthanasia",q:"Name three aftercare options.",a:"Communal cremation · private cremation (ashes returned) · home burial (where local bylaws allow)."},
+{t:"Costs & euthanasia",q:"Kübler-Ross stages of grief",a:"Denial · Anger · Bargaining · Depression · Acceptance (not always in order)",h:"DABDA: \"Dogs Are Best, Dogs Always.\""},
+{t:"Costs & euthanasia",q:"What admin step prevents painful mistakes after a pet dies?",a:"Flag/update the file so vaccine and appointment reminders stop."},
+// Nutrition
+{t:"Nutrition",q:"The six nutrient classes",a:"Water, protein, fat, carbohydrates, vitamins, minerals",h:"\"Will People Feed Cats Very Much?\""},
+{t:"Nutrition",q:"Which nutrient is the most essential?",a:"Water"},
+{t:"Nutrition",q:"Why are cats called obligate carnivores?",a:"They need nutrients found in animal tissue that they can't make enough of themselves: taurine, arachidonic acid, preformed vitamin A, niacin."},
+{t:"Nutrition",q:"What does taurine deficiency cause in cats?",a:"Dilated cardiomyopathy (heart) and retinal degeneration (blindness).",h:"TAURINE protects the Ticker and the Eyes."},
+{t:"Nutrition",q:"How should a diet change be made?",a:"Gradually over about 7 days, mixing in increasing proportions of the new food, to avoid GI upset."},
+{t:"Nutrition",q:"Why is a cat not eating a big concern?",a:"Risk of hepatic lipidosis (fatty liver), especially in overweight cats. Report it to the vet promptly."},
+{t:"Nutrition",q:"Body condition score 1–9: what is ideal, and what does it look like?",a:"4–5/9. Ribs easily felt with a slight fat cover, a waist visible from above, an abdominal tuck from the side."},
+{t:"Nutrition",q:"RER formula",a:"RER (kcal/day) = 70 × (body weight kg)^0.75"},
+{t:"Nutrition",q:"Name 5 foods toxic to dogs",a:"Chocolate, xylitol, grapes/raisins, onions/garlic, macadamia nuts (also alcohol)."},
+{t:"Nutrition",q:"Which plant is especially dangerous to cats, and why?",a:"Lilies (true lilies and daylilies). Even small amounts, including pollen, can cause kidney failure."},
+{t:"Nutrition",q:"Name the life stages pet foods are formulated for.",a:"Growth (puppy/kitten), gestation/lactation, adult maintenance, senior."},
+// Husbandry
+{t:"Husbandry",q:"Normal temperature: dog and cat (°C)",a:"Dog 37.5–39.2 °C · Cat 37.8–39.2 °C"},
+{t:"Husbandry",q:"Normal heart rate: dog and cat",a:"Dog 60–160 bpm (large dogs low, small dogs high) · Cat 140–220 bpm",h:"Cats' hearts race: about double a big dog's."},
+{t:"Husbandry",q:"Normal respiratory rate: dog and cat",a:"Dog 10–30 · Cat 20–30 breaths/min"},
+{t:"Husbandry",q:"Normal capillary refill time (CRT)",a:"Under 2 seconds"},
+{t:"Husbandry",q:"Mucous membranes: pale/white means?",a:"Anemia, shock, or blood loss"},
+{t:"Husbandry",q:"Mucous membranes: blue/purple means?",a:"Cyanosis: not enough oxygen. EMERGENCY."},
+{t:"Husbandry",q:"Mucous membranes: yellow means?",a:"Icterus/jaundice: liver disease or red blood cell breakdown"},
+{t:"Husbandry",q:"Mucous membranes: brick red means?",a:"Sepsis or heat stroke"},
+{t:"Husbandry",q:"The Five Freedoms",a:"From hunger & thirst · from discomfort · from pain, injury & disease · to express normal behaviour · from fear & distress",h:"Hungry, Uncomfortable, Hurt, Bored, Scared: the five things to prevent."},
+{t:"Husbandry",q:"Correct cleaning/disinfecting order",a:"Remove debris → wash (detergent) → rinse → disinfect for the full contact time → rinse if the label requires → dry",h:"\"Dirty Work Requires Disinfection Discipline\" (Debris, Wash, Rinse, Disinfect, Dry)."},
+{t:"Husbandry",q:"Why clean BEFORE disinfecting?",a:"Organic matter (feces, blood, hair) inactivates or blocks many disinfectants."},
+{t:"Husbandry",q:"What is \"contact time\"?",a:"How long the disinfectant must stay wet on the surface to kill the pathogens listed on its label."},
+{t:"Husbandry",q:"Why are parvovirus and panleukopenia hard to kill?",a:"They are non-enveloped viruses. You need a product labelled effective against them (e.g. properly diluted bleach, accelerated hydrogen peroxide). Many quats are not reliable."},
+{t:"Husbandry",q:"Which chemicals must never be mixed with bleach?",a:"Ammonia or acids: they release toxic gases."},
+{t:"Husbandry",q:"Isolation ward rules",a:"Treat and clean isolation patients LAST · full PPE · dedicated equipment · disinfect anything leaving · wash hands."},
+{t:"Husbandry",q:"What is a zoonosis? Give 4 examples.",a:"A disease transmissible between animals and humans: rabies, ringworm, leptospirosis, toxoplasmosis, roundworms, giardia."},
+{t:"Husbandry",q:"Core dog vaccines",a:"DAPP (distemper, adenovirus, parvovirus, parainfluenza) + rabies"},
+{t:"Husbandry",q:"Core cat vaccines",a:"FVRCP (feline viral rhinotracheitis, calicivirus, panleukopenia) + rabies"},
+{t:"Husbandry",q:"Why turn recumbent patients regularly?",a:"To prevent pressure sores (decubital ulcers) and lung congestion. Commonly every 4 hours, or per the clinic's protocol."},
+{t:"Husbandry",q:"What do you monitor and record for hospitalized patients?",a:"Appetite, water intake, urine, feces, vomiting, attitude, TPR as ordered, and treatments given, all on the treatment sheet."},
+// Pharmacy
+{t:"Pharmacy",q:"The \"rights\" of medication administration",a:"Right patient, drug, dose, route, time, documentation"},
+{t:"Pharmacy",q:"When are the three label checks done?",a:"1) When you take the bottle off the shelf · 2) when you count or pour · 3) when you put it back"},
+{t:"Pharmacy",q:"Required elements on a prescription label",a:"Clinic info · client name · patient name/species · drug name & strength · quantity · directions · prescribing vet · date · expiry · cautions (e.g. Keep out of reach of children)"},
+{t:"Pharmacy",q:"How should tablets be counted?",a:"With a counting tray and spatula (not your fingers). Clean the tray between drugs. Gloves for hazardous drugs."},
+{t:"Pharmacy",q:"Vaccine storage temperature",a:"Refrigerated, 2–8 °C"},
+{t:"Pharmacy",q:"Stock rotation principle",a:"First-expiring, first-out: use the oldest-dated stock first, and remove expired drugs."},
+{t:"Pharmacy",q:"Controlled drug requirements",a:"Locked storage · logbook entry for every use · regular counts · report any discrepancy immediately (Controlled Drugs and Substances Act)."},
+{t:"Pharmacy",q:"Name 4 controlled drugs common in vet clinics",a:"Opioids (e.g. hydromorphone, buprenorphine, butorphanol), ketamine, benzodiazepines (diazepam, midazolam), phenobarbital, pentobarbital."},
+{t:"Pharmacy",q:"Dose formula",a:"mg = weight (kg) × dose rate (mg/kg)"},
+{t:"Pharmacy",q:"Volume formula",a:"mL = dose (mg) ÷ concentration (mg/mL)"},
+{t:"Pharmacy",q:"lb → kg",a:"kg = lb ÷ 2.2"},
+{t:"Pharmacy",q:"What should clients be told when picking up medication?",a:"What it's for · how much, how often, how long · with or without food · finish the full course · side effects · when to call the clinic."}
+];
+
+const QUIZ = [
+{t:"Communication",q:"Which is an OPEN question?",o:["Is he eating?","How many times did he vomit?","Tell me what you've noticed about his eating this week.","Did you give the medication today?"],c:2,e:"Open questions invite the client to describe things in their own words. The other three can be answered with yes/no or a number."},
+{t:"Communication",q:"A client says, \"I'm so scared she won't make it.\" The best empathetic response is:",o:["\"Don't worry, she'll be fine.\"","\"It sounds like you're really frightened for her. The team is taking good care of her.\"","\"The vet will call you later.\"","\"Lots of dogs get this.\""],c:1,e:"Empathy names the feeling and acknowledges it. \"She'll be fine\" is false reassurance, which you can't promise."},
+{t:"Communication",q:"A client on the phone asks if they should give their dog an Aspirin for a limp. You should:",o:["Give the usual human dose","Say yes, but only half a tablet","Advise not to give human medication without the vet's direction and offer an appointment or a vet callback","Tell them to search online"],c:2,e:"Recommending medication is prescribing, which is outside an assistant's scope. Many human medications are dangerous to pets."},
+{t:"Communication",q:"In L.A.S.T., the \"A\" stands for:",o:["Agree","Apologize","Assess","Ask"],c:1,e:"Listen · Apologize · Solve · Thank. Apologizing for their experience doesn't mean admitting fault."},
+{t:"Communication",q:"A neighbour calls asking what was wrong with the Smiths' cat. You should:",o:["Tell them, since they're neighbours","Give general information only","Politely explain you can't share client information","Ask the Smiths later"],c:2,e:"Client information is confidential and released only to the client or someone they've authorized."},
+{t:"Medical records",q:"\"Heart rate 180 bpm\" belongs in which part of SOAP?",o:["Subjective","Objective","Assessment","Plan"],c:1,e:"Measurable findings are Objective."},
+{t:"Medical records",q:"\"Recheck in 2 weeks; continue antibiotics BID\" belongs in:",o:["Subjective","Objective","Assessment","Plan"],c:3,e:"Treatments and follow-up go in the Plan."},
+{t:"Medical records",q:"You wrote the wrong weight on a paper record. The correct fix is:",o:["White-out and rewrite","Scribble it out completely","One line through it, initial and date, then write the correct value","Tear out the page and redo it"],c:2,e:"The original must stay readable because the record is a legal document."},
+{t:"Medical records",q:"Directions say \"1 tab PO TID.\" That means:",o:["1 tablet by mouth three times daily","1 tablet by mouth twice daily","1 tablet in the ear three times daily","1 tablet every third day"],c:0,e:"PO = by mouth, TID = three times daily."},
+{t:"Medical records",q:"\"Apply 2 drops OS BID\" means:",o:["Right eye twice daily","Left eye twice daily","Both eyes twice daily","Left ear twice daily"],c:1,e:"OS = left eye (S = sinister, left). Ears use A: AD/AS/AU."},
+{t:"Medical records",q:"PU/PD means:",o:["Pain upon palpation / pupil dilation","Increased urination / increased drinking","Post-op urine / post-op drainage","Pulse up / pressure down"],c:1,e:"Polyuria / polydipsia."},
+{t:"Costs & euthanasia",q:"Treatment costs are about to go over the signed estimate. You should:",o:["Continue and explain at checkout","Ensure the client is contacted for approval before continuing","Absorb the difference","Stop treatment immediately"],c:1,e:"The client should approve before costs go past the estimate. This avoids conflict and respects informed consent."},
+{t:"Costs & euthanasia",q:"Which is BEST done before a euthanasia appointment rather than after?",o:["Payment","Sending a condolence card","Stopping reminders","Returning the collar"],c:0,e:"Settling payment beforehand spares the client from paying while grieving."},
+{t:"Costs & euthanasia",q:"After euthanasia an owner sees the pet's leg twitch and asks if it's still alive and in pain. The best response:",o:["\"I don't know.\"","\"That's a normal muscle reflex after passing. She isn't aware or in pain.\"","\"Yes, give it a minute.\"","Ignore the question"],c:1,e:"Twitching and agonal breaths are normal reflexes. Owners should be prepared for them beforehand."},
+{t:"Costs & euthanasia",q:"A grieving client yells at you about the bill. According to grief theory, they may be in:",o:["Acceptance","Bargaining","Anger","Denial"],c:2,e:"Anger is a normal grief stage and often isn't really about you. Stay calm and empathetic."},
+{t:"Nutrition",q:"Which nutrient is MOST essential?",o:["Protein","Fat","Water","Vitamins"],c:2,e:"Animals can survive much longer without food than without water."},
+{t:"Nutrition",q:"Why shouldn't cats be fed dog food long-term?",o:["It's too expensive","It may lack adequate taurine and other cat-specific nutrients","It's too high in protein","Cats are herbivores"],c:1,e:"Cats are obligate carnivores and need taurine, arachidonic acid, preformed vitamin A and niacin."},
+{t:"Nutrition",q:"Taurine deficiency in cats causes:",o:["Kidney failure","Dilated cardiomyopathy and retinal degeneration","Hepatic lipidosis","Diabetes"],c:1,e:"Heart (DCM) and eyes (retinal degeneration)."},
+{t:"Nutrition",q:"An overweight cat hasn't eaten for 3 days. The main concern is:",o:["Taurine deficiency","Hepatic lipidosis","Lily toxicity","Obesity"],c:1,e:"Fatty liver disease develops when fat is mobilized during anorexia. Report it to the vet promptly."},
+{t:"Nutrition",q:"Ideal body condition on a 9-point scale:",o:["1–2","4–5","7","9"],c:1,e:"4–5/9: ribs felt easily with a slight fat cover, visible waist."},
+{t:"Nutrition",q:"Which is especially toxic to cats, causing kidney failure?",o:["Carrots","Lilies","Pumpkin","Rice"],c:1,e:"Even small exposures to lilies, including pollen, can be fatal for cats."},
+{t:"Husbandry",q:"A dog's gums are blue-purple. This indicates:",o:["Normal","Anemia","Lack of oxygen: emergency","Jaundice"],c:2,e:"Cyanosis means poor oxygenation. Alert the vet immediately."},
+{t:"Husbandry",q:"Normal CRT is:",o:["Under 2 seconds","3–4 seconds","5 seconds","Over 5 seconds"],c:0},
+{t:"Husbandry",q:"Which heart rate is NORMAL for a cat?",o:["70 bpm","100 bpm","180 bpm","260 bpm"],c:2,e:"Cats: about 140–220 bpm."},
+{t:"Husbandry",q:"Correct first step when cleaning a soiled kennel:",o:["Spray disinfectant","Remove gross debris","Rinse with water","Dry"],c:1,e:"Organic matter blocks disinfectants, so remove it first."},
+{t:"Husbandry",q:"A parvo-positive puppy is in isolation. When do you treat and clean it?",o:["First, to get it done","Last","Whenever convenient","Only at the end of the week"],c:1,e:"Isolation patients come last to avoid spreading disease to other patients."},
+{t:"Husbandry",q:"Which is NOT one of the Five Freedoms?",o:["Freedom from hunger and thirst","Freedom to express normal behaviour","Freedom to roam outdoors","Freedom from fear and distress"],c:2},
+{t:"Husbandry",q:"FVRCP protects against:",o:["Feline leukemia, rabies, coronavirus","Rhinotracheitis, calicivirus, panleukopenia","Parvovirus, distemper, adenovirus","Bordetella, Lyme, leptospirosis"],c:1},
+{t:"Pharmacy",q:"Vaccines should be stored at:",o:["Room temperature","2–8 °C","Below 0 °C","Body temperature"],c:1},
+{t:"Pharmacy",q:"Which is a controlled drug?",o:["Amoxicillin","Ketamine","Meloxicam","Saline"],c:1,e:"Ketamine is controlled. Others: opioids, benzodiazepines, phenobarbital, pentobarbital."},
+{t:"Pharmacy",q:"The controlled drug count doesn't match the log. You should:",o:["Adjust the log to match","Report it immediately to the responsible veterinarian","Recount next week","Ignore small differences"],c:1,e:"Discrepancies must be reported. Never alter a log."},
+{t:"Pharmacy",q:"Why count tablets with a tray and spatula?",o:["It's faster","Hygiene and preventing cross-contamination/exposure","It's required by the client","To check expiry"],c:1},
+{t:"Pharmacy",q:"A 22 lb dog weighs:",o:["5 kg","10 kg","22 kg","48.4 kg"],c:1,e:"22 ÷ 2.2 = 10 kg."}
+];
+
+const SCEN = [
+{title:"Male cat straining",s:"A client calls: \"My neutered male cat keeps going in and out of the litter box and nothing's coming out. He's crying. Can I bring him Thursday?\"",o:[
+ ["Thursday is fine; keep an eye on him.",false,"Wrong: a male cat straining without producing urine may have a urethral blockage, which can kill within a day or two."],
+ ["This needs to be seen right away. Can you bring him in now? I'll let the veterinarian know you're coming.",true,"Correct: urgent but calm, gets the cat in, and alerts the team. You haven't diagnosed anything."],
+ ["He probably has a urinary blockage; give him extra water.",false,"Diagnosing and giving treatment advice is outside your scope, and it delays care."],
+ ["Try changing his litter and call back if it continues.",false,"This misses an emergency."]]},
+{title:"Angry about the bill",s:"At checkout a client says loudly, \"This is twice what I expected! Nobody told me it would cost this much!\"",o:[
+ ["\"It's all on the invoice; you have to pay it.\"",false,"Defensive. It escalates the conflict."],
+ ["\"I understand, that's a lot more than you expected and that's frustrating. Let me go through the invoice with you, and I'll get the veterinarian or manager to talk about it if needed.\"",true,"Correct: Listen, acknowledge, then Solve or escalate (L.A.S.T.)."],
+ ["\"Talk to the vet, not me.\"",false,"Dismissive. Escalating is fine, but do it with empathy, not as a brush-off."],
+ ["Take 20% off the bill.",false,"Discounts aren't your decision to make."]]},
+{title:"Euthanasia booking call",s:"A tearful client calls to book euthanasia for their 15-year-old dog, Max, tomorrow.",o:[
+ ["Book it and say \"See you then.\"",false,"It misses key preparation steps and comes across as cold."],
+ ["\"I'm so sorry about Max. I'll book a quiet time for you. Can we go over a few things now so tomorrow is as easy as possible: aftercare options, the consent form, and payment ahead of time?\"",true,"Correct: empathy, the pet's name, and the logistics handled beforehand."],
+ ["\"Are you sure? Maybe he has more time.\"",false,"Second-guessing a client's decision isn't your role and can add guilt."],
+ ["\"What's wrong with him?\" and give your opinion.",false,"Offering opinions on prognosis is outside your scope."]]},
+{title:"Chocolate ingestion",s:"\"My 8 kg dog just ate a whole bar of dark chocolate. He seems fine. Should I wait and see?\"",o:[
+ ["\"If he seems fine, just watch him.\"",false,"Signs of toxicity can be delayed. Dark chocolate is high-risk, especially for a small dog."],
+ ["\"Please bring him in now. Bring the wrapper too, so the vet knows the type and amount.\"",true,"Correct: urgent, and gathers useful information without you diagnosing."],
+ ["\"Make him vomit with salt water.\"",false,"Dangerous, and it's treatment advice outside your scope."],
+ ["\"Call back if he starts vomiting.\"",false,"That loses the window for early treatment."]]},
+{title:"Medication pick-up",s:"A client picks up antibiotics: \"1 tab PO BID x 10 days.\" She says, \"I'll just stop once he seems better.\"",o:[
+ ["\"Sure, that's fine.\"",false,"Incorrect advice. Stopping early can lead to relapse or resistance."],
+ ["\"It's important to give one tablet by mouth twice a day for the full 10 days, even if he seems better, so the infection is fully treated. If you see any side effects, give us a call.\"",true,"Correct: explains the directions in plain language, why the full course matters, and when to call."],
+ ["\"Give it whenever you remember.\"",false,"Ignores the directions."],
+ ["Hand over the bottle without discussion.",false,"Misses client education."]]},
+{title:"Cost-worried client",s:"A client looks at a $1,200 estimate and quietly says, \"I don't know if I can do this.\"",o:[
+ ["\"Then I guess you can't treat him.\"",false,"Judgmental, and it closes the door on options."],
+ ["\"Thanks for telling me. Let me ask the veterinarian to go over the options with you. There may be different approaches, and we can talk about which parts are most urgent.\"",true,"Correct: non-judgmental, keeps options open, and stays within your scope (the vet decides on alternatives)."],
+ ["\"Most people pay that.\"",false,"Shames the client."],
+ ["Remove items from the estimate yourself.",false,"Changing a medical plan is the vet's decision."]]}
+];
+
+/* ================= STORAGE ================= */
+const KEY="anh1040_v1";
+let state={cards:{},quiz:{taken:0,correct:0},dose:{tries:0,right:0}};
+function load(){try{const s=localStorage.getItem(KEY);if(s)state=Object.assign(state,JSON.parse(s));}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+load();
+const INTERVAL=[0,0,1,2,4,8]; // days per box 1..5
+function today(){const d=new Date();d.setHours(0,0,0,0);return d.getTime();}
+function cs(i){return state.cards[i]||{box:1,due:0,seen:0};}
+
+/* ================= NAV ================= */
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#nav button").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");document.getElementById(b.dataset.p).classList.add("active");
+  if(b.dataset.p==="home")renderProgress();
+  if(b.dataset.p==="flash")buildDeck();
+});
+function fillTopics(sel){sel.innerHTML='<option value="all">All topics (mixed)</option>'+TOPICS.map(t=>`<option>${t}</option>`).join("");}
+["flashTopic","quizTopic"].forEach(id=>fillTopics(document.getElementById(id)));
+
+/* ================= PROGRESS ================= */
+function renderProgress(){
+  const boxes=[0,0,0,0,0];let seen=0;
+  CARDS.forEach((c,i)=>{const s=cs(i);boxes[s.box-1]++;if(s.seen)seen++;});
+  const mastered=boxes[3]+boxes[4];
+  const pct=Math.round(mastered/CARDS.length*100);
+  let byTopic=TOPICS.map(t=>{const idx=CARDS.map((c,i)=>c.t===t?i:-1).filter(i=>i>=0);
+    const m=idx.filter(i=>cs(i).box>=4).length;return `<tr><td>${t}</td><td>${m}/${idx.length}</td><td style="width:45%"><div class="bar"><div style="width:${Math.round(m/idx.length*100)}%"></div></div></td></tr>`}).join("");
+  const due=CARDS.filter((c,i)=>cs(i).due<=today()).length;
+  document.getElementById("progressSummary").innerHTML=`
+   <p><b>${pct}%</b> of cards are in long-term boxes (4–5). <b>${due}</b> cards are due today. You've seen ${seen}/${CARDS.length} cards.</p>
+   <div class="bar"><div style="width:${pct}%"></div></div>
+   <div class="boxes">${boxes.map((n,i)=>`<div>Box ${i+1}<b>${n}</b>${["new / missed","learning","1–2 days","4 days","8 days"][i]}</div>`).join("")}</div>
+   <table style="margin-top:12px"><tr><th>Topic</th><th>Mastered</th><th></th></tr>${byTopic}</table>
+   <p class="muted">Quiz: ${state.quiz.correct}/${state.quiz.taken} correct overall · Dose math: ${state.dose.right}/${state.dose.tries} correct</p>`;
+}
+document.getElementById("resetBtn").onclick=()=>{if(confirm("Reset all progress?")){state={cards:{},quiz:{taken:0,correct:0},dose:{tries:0,right:0}};save();renderProgress();}};
+renderProgress();
+
+/* ================= FLASHCARDS ================= */
+let deck=[],cur=-1,revealed=false;
+const fc=document.getElementById("flashCard");
+function buildDeck(){
+  const t=document.getElementById("flashTopic").value,m=document.getElementById("flashMode").value;
+  deck=CARDS.map((c,i)=>i).filter(i=>t==="all"||CARDS[i].t===t);
+  if(m==="due")deck=deck.filter(i=>cs(i).due<=today());
+  if(m==="weak")deck=deck.filter(i=>cs(i).box<=2);
+  deck.sort(()=>Math.random()-.5);
+  // missed / lower boxes first
+  deck.sort((a,b)=>cs(a).box-cs(b).box);
+  nextCard();
+}
+function nextCard(){
+  revealed=false;fc.classList.remove("revealed");
+  document.getElementById("flashType").value="";
+  setRate(false);
+  if(!deck.length){
+    cur=-1;document.getElementById("flashChip").textContent="Done";
+    document.getElementById("flashQ").textContent="Nothing left in this set.";
+    document.getElementById("flashA").textContent="";document.getElementById("flashHook").style.display="none";
+    document.getElementById("flashCount").textContent="";
+    document.getElementById("flashQ").insertAdjacentHTML("beforeend",'<div class="muted" style="font-weight:400;margin-top:8px">Come back tomorrow for spaced review, or switch the mode to "All cards" to cram.</div>');
+    return;
+  }
+  cur=deck.shift();const c=CARDS[cur];
+  document.getElementById("flashChip").textContent=c.t+" · box "+cs(cur).box;
+  document.getElementById("flashQ").textContent=c.q;
+  document.getElementById("flashA").textContent=c.a;
+  const h=document.getElementById("flashHook");h.textContent=c.h?"Memory hook: "+c.h:"";h.style.display="";
+  if(!c.h)h.style.visibility="hidden";else h.style.visibility="visible";
+  document.getElementById("flashCount").textContent=(deck.length+1)+" left";
+  document.getElementById("flashType").focus({preventScroll:true});
+}
+function reveal(){if(cur<0)return;revealed=true;fc.classList.add("revealed");setRate(true);}
+function setRate(on){["againBtn","hardBtn","goodBtn"].forEach(id=>document.getElementById(id).disabled=!on);document.getElementById("revealBtn").disabled=on;}
+function rate(r){
+  if(cur<0||!revealed)return;
+  const s=cs(cur);s.seen=(s.seen||0)+1;
+  if(r===1){s.box=1;s.due=today();deck.splice(Math.min(3,deck.length),0,cur);} // see again soon
+  else if(r===2){s.box=Math.max(2,s.box);s.due=today()+INTERVAL[s.box]*864e5;}
+  else{s.box=Math.min(5,s.box+1);s.due=today()+INTERVAL[s.box]*864e5;}
+  state.cards[cur]=s;save();nextCard();
+}
+fc.onclick=()=>{if(!revealed)reveal();};
+document.getElementById("revealBtn").onclick=reveal;
+document.getElementById("againBtn").onclick=()=>rate(1);
+document.getElementById("hardBtn").onclick=()=>rate(2);
+document.getElementById("goodBtn").onclick=()=>rate(3);
+document.getElementById("flashTopic").onchange=buildDeck;
+document.getElementById("flashMode").onchange=buildDeck;
+document.getElementById("flashType").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();reveal();}});
+document.addEventListener("keydown",e=>{
+  if(!document.getElementById("flash").classList.contains("active"))return;
+  if(document.activeElement.id==="flashType"&&!revealed)return;
+  if(e.key===" "){e.preventDefault();if(!revealed)reveal();}
+  if(revealed&&["1","2","3"].includes(e.key))rate(+e.key);
+});
+
+/* ================= QUIZ ================= */
+function shuffle(a){return a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);}
+document.getElementById("quizStart").onclick=()=>{
+  const t=document.getElementById("quizTopic").value;
+  let pool=QUIZ.filter(q=>t==="all"||q.t===t);pool=shuffle(pool).slice(0,10);
+  let score=0,answered=0;const area=document.getElementById("quizArea");area.innerHTML="";
+  pool.forEach((q,qi)=>{
+    const order=shuffle(q.o.map((o,i)=>i));
+    const div=document.createElement("div");div.className="card";
+    div.innerHTML=`<span class="chip">${q.t}</span><p><b>${qi+1}. ${q.q}</b></p>`+
+      order.map(i=>`<button class="opt" data-i="${i}">${q.o[i]}</button>`).join("")+
+      `<div class="explain">${q.c!==undefined?"<b>Answer:</b> "+q.o[q.c]+(q.e?"<br>"+q.e:""):""}</div>`;
+    div.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.i;div.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(+x.dataset.i===q.c)x.classList.add("right");});
+      if(i!==q.c)b.classList.add("wrong");else score++;
+      answered++;state.quiz.taken++;if(i===q.c)state.quiz.correct++;save();
+      div.querySelector(".explain").style.display="block";
+      if(answered===pool.length){const r=document.createElement("div");r.className="card";
+        r.innerHTML=`<h2>Score: ${score}/${pool.length}</h2><p class="muted">${score/pool.length>=.8?"Strong. Move on to mixed topics or scenarios.":"Review the explanations above, then drill those topics in Flashcards (Weak cards mode)."}</p>`;
+        area.appendChild(r);r.scrollIntoView({behavior:"smooth"});}
+    });
+    area.appendChild(div);
+  });
+};
+
+/* ================= DOSE ================= */
+const DRUGS=[
+ {n:"meloxicam oral suspension",rate:[0.1,0.1],conc:1.5,form:"liq"},
+ {n:"carprofen",rate:[2.2,2.2],tab:[25,75,100],form:"tab"},
+ {n:"amoxicillin/clavulanate",rate:[12.5,12.5],tab:[62.5,125,250,375],form:"tab"},
+ {n:"maropitant injection",rate:[1,1],conc:10,form:"liq"},
+ {n:"cephalexin",rate:[22,22],tab:[250,500],form:"tab"},
+ {n:"gabapentin oral solution",rate:[10,10],conc:50,form:"liq"},
+ {n:"buprenorphine injection",rate:[0.02,0.02],conc:0.3,form:"liq"}
+];
+let dp=null;
+function r2(x){return Math.round(x*100)/100;}
+function newDose(){
+  const d=DRUGS[Math.floor(Math.random()*DRUGS.length)];
+  const useLb=Math.random()<.5;const kg=r2([2.5,4,5,8,10,12,15,20,25,30,35,40][Math.floor(Math.random()*12)]);
+  const lb=r2(kg*2.2);const mg=r2(kg*d.rate[0]);
+  const type=Math.floor(Math.random()*3);// 0 mg, 1 vol/tabs, 2 total dispense (tabs only)
+  let q,ans,unit,work;
+  const wTxt=useLb?`${lb} lb`:`${kg} kg`;
+  const step1=useLb?`Weight: ${lb} lb ÷ 2.2 = ${kg} kg\n`:`Weight: ${kg} kg\n`;
+  if(type===0||(type===1&&d.form==="liq"&&Math.random()<.3)){
+    q=`A ${wTxt} dog is prescribed ${d.n} at ${d.rate[0]} mg/kg. What dose in mg?`;ans=mg;unit="mg";
+    work=step1+`Dose: ${kg} kg × ${d.rate[0]} mg/kg = ${mg} mg`;
+  }else if(d.form==="liq"){
+    const ml=r2(mg/d.conc);
+    q=`A ${wTxt} dog needs ${d.n} at ${d.rate[0]} mg/kg. Concentration is ${d.conc} mg/mL. How many mL?`;ans=ml;unit="mL";
+    work=step1+`Dose: ${kg} × ${d.rate[0]} = ${mg} mg\nVolume: ${mg} mg ÷ ${d.conc} mg/mL = ${ml} mL`;
+  }else{
+    // choose tablet size that gives a clean-ish count
+    let best=d.tab[0],bestErr=99;d.tab.forEach(t=>{const n=mg/t;const err=Math.abs(n*2-Math.round(n*2));if(n>=0.5&&n<=4&&err<bestErr){best=t;bestErr=err;}});
+    const tabs=Math.max(0.5,Math.round(mg/best*2)/2);
+    if(type===2){
+      const days=[5,7,10,14][Math.floor(Math.random()*4)];const freq=[["BID",2],["SID",1],["TID",3]][Math.floor(Math.random()*2)];
+      const tot=r2(tabs*freq[1]*days);
+      q=`A ${wTxt} dog: ${d.n} ${d.rate[0]} mg/kg PO ${freq[0]} × ${days} days, using ${best} mg tablets (round each dose to the nearest ½ tablet). How many tablets do you dispense in total?`;
+      ans=tot;unit="tablets";
+      work=step1+`Dose: ${kg} × ${d.rate[0]} = ${mg} mg\nTablets per dose: ${mg} ÷ ${best} = ${r2(mg/best)} → ${tabs} tablet(s)\n${freq[0]} = ${freq[1]}× daily\nTotal: ${tabs} × ${freq[1]} × ${days} days = ${tot} tablets`;
+    }else{
+      q=`A ${wTxt} dog needs ${d.n} at ${d.rate[0]} mg/kg using ${best} mg tablets. How many tablets per dose (nearest ½ tablet)?`;ans=tabs;unit="tablets";
+      work=step1+`Dose: ${kg} × ${d.rate[0]} = ${mg} mg\nTablets: ${mg} ÷ ${best} = ${r2(mg/best)} → rounded to ${tabs}`;
+    }
+  }
+  dp={ans,work};
+  document.getElementById("doseQ").textContent=q;document.getElementById("doseUnit").textContent=unit;
+  document.getElementById("doseAns").value="";document.getElementById("doseFb").textContent="";
+  const w=document.getElementById("doseWork");w.style.display="none";w.textContent=work;
+  updDoseScore();
+}
+function updDoseScore(){document.getElementById("doseScore").textContent=`${state.dose.right}/${state.dose.tries} correct`;}
+document.getElementById("doseCheck").onclick=()=>{
+  const v=parseFloat(document.getElementById("doseAns").value);const fb=document.getElementById("doseFb");
+  if(isNaN(v)){fb.textContent="Enter a number.";fb.className="feedback no";return;}
+  const ok=Math.abs(v-dp.ans)<=Math.max(0.01,Math.abs(dp.ans)*0.02);
+  state.dose.tries++;if(ok)state.dose.right++;save();updDoseScore();
+  fb.textContent=ok?"Correct ✓":`Not quite. The answer is ${dp.ans}.`;fb.className="feedback "+(ok?"ok":"no");
+  if(!ok)document.getElementById("doseWork").style.display="block";
+};
+document.getElementById("doseAns").addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("doseCheck").click();});
+document.getElementById("doseShow").onclick=()=>document.getElementById("doseWork").style.display="block";
+document.getElementById("doseNext").onclick=newDose;
+newDose();
+
+/* ================= SCENARIOS ================= */
+const sp=document.getElementById("scenPick");
+sp.innerHTML=SCEN.map((s,i)=>`<option value="${i}">${i+1}. ${s.title}</option>`).join("");
+function showScen(i){
+  const s=SCEN[i];const area=document.getElementById("scenArea");
+  const order=shuffle(s.o.map((o,k)=>k));
+  area.innerHTML=`<div class="card"><h2>${s.title}</h2><p>${s.s}</p><p class="muted">Say your answer out loud first, then choose.</p>`+
+   order.map(k=>`<button class="opt" data-k="${k}">${s.o[k][0]}</button>`).join("")+`<div id="scenFb"></div></div>`;
+  area.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    area.querySelectorAll(".opt").forEach(x=>{x.disabled=true;const k=+x.dataset.k;x.classList.add(s.o[k][1]?"right":"wrong");
+      x.insertAdjacentHTML("beforeend",`<div class="muted" style="margin-top:6px">${s.o[k][2]}</div>`);});
+  });
+}
+sp.onchange=()=>showScen(+sp.value);
+document.getElementById("scenNext").onclick=()=>{sp.value=(+sp.value+1)%SCEN.length;showScen(+sp.value);};
+showScen(0);
+</script>
+</body>
+</html>
